@@ -126,8 +126,9 @@
   resize: none;
   background: transparent;
   color: #443a2b;
-  font-family: "Segoe Script", "Bradley Hand", "Marker Felt", "Comic Sans MS", cursive;
+  font-family: "Glacial", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 18px;
+  letter-spacing: 0.3px;
   line-height: 28px;
 }
 
