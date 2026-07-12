@@ -1,34 +1,30 @@
-##Issue Tracker
-This project is for the UI Case Study of Issue Tracker. Its vercel app is located at : https://issue-tracker-pearl-delta.vercel.app/ 
+# Ember 🔥
 
+**Write it. Burn it. Let it go.**
 
-## Available Scripts
+Ember is a tiny therapeutic note-burning app. Write down whatever is weighing on
+you — the anger, the worry, the words you never said — and press **Burn it away**.
+The page catches fire from the bottom, chars its way up with glowing embers and
+smoke, and crumbles into a little pile of ash. Then it's gone.
 
-In the project directory, you can run:
+Nothing you write is ever saved, stored, or sent anywhere. The note exists only
+until it burns.
 
-### `npm start`
+## How it works
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+- The paper is a plain React component; the burn front is animated with a
+  jagged `clip-path` polygon plus a charred-gradient band and a glowing edge line.
+- Embers, smoke, and falling ash flakes are particles drawn on a `<canvas>`
+  overlay. Ash accumulates into a pile using a small heightmap.
+- Users with `prefers-reduced-motion` get a gentle fade instead of fire.
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+## Running locally
 
-### `npm test`
+```bash
+npm install
+npm start        # dev server on http://localhost:3000
+npm test         # unit tests
+npm run build    # production build
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-
+Built with Create React App + TypeScript. No other runtime dependencies.
