@@ -10,6 +10,16 @@ smoke, and crumbles into a little pile of ash. Then it's gone.
 Nothing you write is ever saved, stored, or sent anywhere. The note exists only
 until it burns.
 
+## The ritual
+
+| Write it down | Strike the match |
+| --- | --- |
+| ![Writing a note](docs/writing.png) | ![Match-strike on the button](docs/match-strike.png) |
+
+| Watch it burn | Let it go |
+| --- | --- |
+| ![The page burning](docs/burning.png) | ![Ash pile and release message](docs/ashes.png) |
+
 ## How it works
 
 - The paper is a plain React component; the burn front is animated with a
