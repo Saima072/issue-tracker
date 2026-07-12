@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { playMatchStrike, startCrackle, setMuted, CrackleHandle } from "./audio";
+import { playMatchStrike, playEmberPop, startCrackle, setMuted, CrackleHandle } from "./audio";
 import "./App.css";
 
 type Phase = "writing" | "burning" | "gone";
@@ -58,6 +58,7 @@ const App: React.FC = () => {
   const toggleSound = () => {
     setSoundOn((on) => {
       setMuted(on);
+      if (!on) playEmberPop(); // audible confirmation when turning sound on
       return !on;
     });
   };
