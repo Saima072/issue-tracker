@@ -16,6 +16,9 @@ until it burns.
   jagged `clip-path` polygon plus a charred-gradient band and a glowing edge line.
 - Embers, smoke, and falling ash flakes are particles drawn on a `<canvas>`
   overlay. Ash accumulates into a pile using a small heightmap.
+- Sound is generated procedurally with the Web Audio API — a match-strike
+  scratch when you press the button, then a soft crackle while the page burns.
+  No audio files, and a mute toggle in the corner.
 - Users with `prefers-reduced-motion` get a gentle fade instead of fire.
 
 ## Running locally
