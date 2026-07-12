@@ -1,14 +1,8 @@
 @font-face {
-  font-family: "Glacial";
-  src: local("GlacialIndifference-Regular"),
-    url("./fonts/GlacialIndifference-Regular.otf") format("opentype");
-}
-
-@font-face {
-  font-family: "Glacial";
-  font-weight: bold;
-  src: local("GlacialIndifference-Bold"),
-    url("./fonts/GlacialIndifference-Bold.otf") format("opentype");
+  font-family: "Fredoka";
+  font-weight: 300 700;
+  src: url("./fonts/Fredoka-Variable.ttf") format("truetype-variations"),
+    url("./fonts/Fredoka-Variable.ttf") format("truetype");
 }
 
 .app {
@@ -48,8 +42,8 @@
 .header h1 {
   margin: 0;
   font-size: 44px;
-  font-weight: bold;
-  letter-spacing: 10px;
+  font-weight: 600;
+  letter-spacing: 7px;
   text-transform: uppercase;
   background: linear-gradient(180deg, #ffd9a0, #ff8a3c 70%);
   -webkit-background-clip: text;
@@ -126,8 +120,10 @@
   resize: none;
   background: transparent;
   color: #443a2b;
-  font-family: "Segoe Script", "Bradley Hand", "Marker Felt", "Comic Sans MS", cursive;
+  font-family: "Fredoka", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-weight: 400;
   font-size: 18px;
+  letter-spacing: 0.3px;
   line-height: 28px;
 }
 
@@ -238,7 +234,8 @@
 }
 
 .btn {
-  font-family: "Glacial", sans-serif;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 500;
   font-size: 18px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
