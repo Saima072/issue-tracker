@@ -1,34 +1,43 @@
-##Issue Tracker
-This project is for the UI Case Study of Issue Tracker. Its vercel app is located at : https://issue-tracker-pearl-delta.vercel.app/ 
+# Ember 🔥
 
+**Write it. Burn it. Let it go.**
 
-## Available Scripts
+Ember is a tiny therapeutic note-burning app. Write down whatever is weighing on
+you — the anger, the worry, the words you never said — and press **Burn it away**.
+The page catches fire from the bottom, chars its way up with glowing embers and
+smoke, and crumbles into a little pile of ash. Then it's gone.
 
-In the project directory, you can run:
+Nothing you write is ever saved, stored, or sent anywhere. The note exists only
+until it burns.
 
-### `npm start`
+## The ritual
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+| Write it down | Strike the match |
+| --- | --- |
+| ![Writing a note](docs/writing.png) | ![Match-strike on the button](docs/match-strike.png) |
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+| Watch it burn | Let it go |
+| --- | --- |
+| ![The page burning](docs/burning.png) | ![Ash pile and release message](docs/ashes.png) |
 
-### `npm test`
+## How it works
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- The paper is a plain React component; the burn front is animated with a
+  jagged `clip-path` polygon plus a charred-gradient band and a glowing edge line.
+- Embers, smoke, and falling ash flakes are particles drawn on a `<canvas>`
+  overlay. Ash accumulates into a pile using a small heightmap.
+- Sound is generated procedurally with the Web Audio API — a match-strike
+  scratch when you press the button, then a soft crackle while the page burns.
+  No audio files, and a mute toggle in the corner.
+- Users with `prefers-reduced-motion` get a gentle fade instead of fire.
 
-### `npm run build`
+## Running locally
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```bash
+npm install
+npm start        # dev server on http://localhost:3000
+npm test         # unit tests
+npm run build    # production build
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-
+Built with Create React App + TypeScript. No other runtime dependencies.
