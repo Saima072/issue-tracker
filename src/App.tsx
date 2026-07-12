@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { playMatchStrike, startCrackle, setMuted, CrackleHandle } from "./audio";
 import "./App.css";
 
 type Phase = "writing" | "burning" | "gone";
@@ -27,19 +28,38 @@ const PLACEHOLDER =
   "Write it all down — the anger, the worry, the words you never said.\n\n" +
   "This page is never saved and never sent. It only burns.";
 
+const STRIKE_MS = 360; // match-strike moment before the paper catches
+
 const App: React.FC = () => {
   const [phase, setPhase] = useState<Phase>("writing");
   const [text, setText] = useState("");
+  const [striking, setStriking] = useState(false);
+  const [soundOn, setSoundOn] = useState(true);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const paperRef = useRef<HTMLDivElement>(null);
   const charRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const strikeTimer = useRef<number>();
 
   const burn = () => {
-    if (!text.trim()) return;
-    setPhase("burning");
+    if (!text.trim() || striking) return;
+    playMatchStrike();
+    setStriking(true);
+    strikeTimer.current = window.setTimeout(() => {
+      setStriking(false);
+      setPhase("burning");
+    }, STRIKE_MS);
+  };
+
+  useEffect(() => () => window.clearTimeout(strikeTimer.current), []);
+
+  const toggleSound = () => {
+    setSoundOn((on) => {
+      setMuted(on);
+      return !on;
+    });
   };
 
   const reset = () => {
@@ -69,6 +89,7 @@ const App: React.FC = () => {
     if (!ctx) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const crackle: CrackleHandle = startCrackle();
 
     const dpr = window.devicePixelRatio || 1;
     const sw = stage.clientWidth;
@@ -163,6 +184,7 @@ const App: React.FC = () => {
         paper.style.opacity = String(1 - prog);
         if (t >= BURN_MS + 500) {
           finished = true;
+          crackle.stop(1.2);
           setPhase("gone");
           return;
         }
@@ -267,6 +289,7 @@ const App: React.FC = () => {
         ctx.clearRect(0, 0, sw, sh);
         drawPile();
         finished = true;
+        crackle.stop(1.6);
         setPhase("gone");
         return;
       }
@@ -276,6 +299,7 @@ const App: React.FC = () => {
     raf = requestAnimationFrame(frame);
     return () => {
       finished = true;
+      crackle.stop(0.4);
       cancelAnimationFrame(raf);
     };
   }, [phase]);
@@ -286,6 +310,15 @@ const App: React.FC = () => {
 
   return (
     <div className="app">
+      <button
+        className="sound-toggle"
+        onClick={toggleSound}
+        aria-label={soundOn ? "Mute sound" : "Unmute sound"}
+        title={soundOn ? "Mute sound" : "Unmute sound"}
+      >
+        {soundOn ? "🔊" : "🔇"}
+      </button>
+
       <header className="header">
         <h1>Ember</h1>
         <p>Write down what's weighing on you. Then let it burn.</p>
@@ -330,7 +363,11 @@ const App: React.FC = () => {
       <div className="actions">
         {phase === "writing" && (
           <>
-            <button className="btn btn-burn" onClick={burn} disabled={!text.trim()}>
+            <button
+              className={`btn btn-burn ${striking ? "striking" : ""}`}
+              onClick={burn}
+              disabled={!text.trim() || striking}
+            >
               Burn it away
             </button>
             <p className="hint">Nothing is saved or sent anywhere. Ctrl + Enter also lights the match.</p>
