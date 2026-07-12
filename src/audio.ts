@@ -121,7 +121,8 @@ export interface CrackleHandle {
 }
 
 /**
- * A soft fire-crackle loop: a low rumbling noise bed plus little random pops.
+ * A fireplace slowly burning: a deep warm roar that gently breathes, a soft
+ * mid rustle, and sparse woody pops with the occasional double-snap.
  * Call stop() to fade it out; stop is idempotent.
  */
 export const startCrackle = (): CrackleHandle => {
@@ -129,34 +130,74 @@ export const startCrackle = (): CrackleHandle => {
   if (!c || !master) return { stop: () => undefined };
 
   const t = c.currentTime;
+
+  // Deep warm roar
   const bedSrc = c.createBufferSource();
   bedSrc.buffer = getNoise(c);
   bedSrc.loop = true;
   const bedFilter = c.createBiquadFilter();
   bedFilter.type = "lowpass";
-  bedFilter.frequency.value = 550;
+  bedFilter.frequency.value = 320;
   const bedGain = c.createGain();
   bedGain.gain.setValueAtTime(0.0001, t);
-  bedGain.gain.exponentialRampToValueAtTime(0.28, t + 0.9);
+  bedGain.gain.exponentialRampToValueAtTime(0.34, t + 1.4);
   bedSrc.connect(bedFilter).connect(bedGain).connect(master);
   bedSrc.start(t);
+
+  // Slow breathing of the flames: a sub-Hz LFO swelling the roar
+  const lfo = c.createOscillator();
+  lfo.type = "sine";
+  lfo.frequency.value = 0.12 + Math.random() * 0.06;
+  const lfoDepth = c.createGain();
+  lfoDepth.gain.value = 0.1;
+  lfo.connect(lfoDepth).connect(bedGain.gain);
+  lfo.start(t);
+
+  // Soft mid rustle over the roar
+  const rustleSrc = c.createBufferSource();
+  rustleSrc.buffer = getNoise(c);
+  rustleSrc.loop = true;
+  rustleSrc.playbackRate.value = 0.9;
+  const rustleFilter = c.createBiquadFilter();
+  rustleFilter.type = "lowpass";
+  rustleFilter.frequency.value = 900;
+  const rustleGain = c.createGain();
+  rustleGain.gain.setValueAtTime(0.0001, t);
+  rustleGain.gain.exponentialRampToValueAtTime(0.06, t + 1.8);
+  rustleSrc.connect(rustleFilter).connect(rustleGain).connect(master);
+  rustleSrc.start(t);
 
   let alive = true;
   let timer = 0;
   const pop = () => {
     if (!alive || !ctx) return;
+    const now = ctx.currentTime;
+    const bright = Math.random() < 0.15;
+    // Unhurried, woody pops — low-mid and round, not ticky
     burst(ctx, {
-      at: ctx.currentTime,
-      dur: 0.04 + Math.random() * 0.09,
+      at: now,
+      dur: bright ? 0.05 : 0.09 + Math.random() * 0.12,
       type: "bandpass",
-      freqFrom: 900 + Math.random() * 4300,
-      q: 4,
-      peak: 0.45 + Math.random() * 0.55,
-      attack: 0.005,
+      freqFrom: bright ? 2400 + Math.random() * 1400 : 500 + Math.random() * 1600,
+      q: 2.5,
+      peak: 0.45 + Math.random() * 0.4,
+      attack: 0.004,
     });
-    timer = window.setTimeout(pop, 30 + Math.random() * 160);
+    // sometimes a log settles: a softer echo-snap right after
+    if (Math.random() < 0.3) {
+      burst(ctx, {
+        at: now + 0.06 + Math.random() * 0.09,
+        dur: 0.07 + Math.random() * 0.08,
+        type: "bandpass",
+        freqFrom: 400 + Math.random() * 1200,
+        q: 2.5,
+        peak: 0.25 + Math.random() * 0.25,
+        attack: 0.004,
+      });
+    }
+    timer = window.setTimeout(pop, 200 + Math.random() * 650);
   };
-  timer = window.setTimeout(pop, 250);
+  timer = window.setTimeout(pop, 400);
 
   return {
     stop: (fadeSeconds = 0.8) => {
@@ -165,10 +206,15 @@ export const startCrackle = (): CrackleHandle => {
       window.clearTimeout(timer);
       if (ctx) {
         const now = ctx.currentTime;
-        bedGain.gain.cancelScheduledValues(now);
-        bedGain.gain.setValueAtTime(Math.max(bedGain.gain.value, 0.0001), now);
-        bedGain.gain.exponentialRampToValueAtTime(0.0001, now + fadeSeconds);
+        for (const g of [bedGain, rustleGain]) {
+          g.gain.cancelScheduledValues(now);
+          g.gain.setValueAtTime(Math.max(g.gain.value, 0.0001), now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + fadeSeconds);
+        }
+        lfoDepth.gain.setValueAtTime(0, now);
         bedSrc.stop(now + fadeSeconds + 0.1);
+        rustleSrc.stop(now + fadeSeconds + 0.1);
+        lfo.stop(now + fadeSeconds + 0.1);
       }
     },
   };

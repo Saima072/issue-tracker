@@ -17,8 +17,8 @@ interface AshFlake {
   rot: number; vr: number; size: number; sway: number;
 }
 
-const BURN_MS = 4200; // how long the flame takes to climb the page
-const TAIL_MS = 2800; // extra time for embers/ash to settle afterwards
+const BURN_MS = 7000; // how long the flame takes to climb the page — unhurried, like a fireplace
+const TAIL_MS = 3200; // extra time for embers/ash to settle afterwards
 const EDGE_POINTS = 26; // segments in the jagged burn edge
 const PILE_COLS = 72; // resolution of the ash pile heightmap
 
